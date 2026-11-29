@@ -16,7 +16,8 @@ public:
         SetupComm(port_.get(), 64 * 1024, 4096);
         baud(speed);
         COMMTIMEOUTS timeouts{};
-        timeouts.ReadTotalTimeoutConstant = 8;
+        // Return queued bytes immediately so a short reply cannot wait behind a full telemetry read.
+        timeouts.ReadIntervalTimeout = MAXDWORD;
         timeouts.WriteTotalTimeoutConstant = 50;
         if (!SetCommTimeouts(port_.get(), &timeouts))
             win_error("SetCommTimeouts");
@@ -42,6 +43,8 @@ public:
         DWORD count{};
         if (!ReadFile(port_.get(), input_.data(), static_cast<DWORD>(input_.size()), &count, nullptr))
             win_error("ReadFile");
+        if (!count)
+            Sleep(1);
         return Bytes(input_).first(count);
     }
 

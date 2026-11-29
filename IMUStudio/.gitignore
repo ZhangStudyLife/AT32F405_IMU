@@ -1,0 +1,14 @@
+# 构建产物与本机配置
+/build/
+/dist/
+/out/
+/.vs/
+/CMakeUserPresets.json
+/compile_commands.json
+
+# 采集、导出和升级暂存
+*.imulog*
+*.csv
+*.csv.*.part
+*.log*
+.imustudio-update-*
