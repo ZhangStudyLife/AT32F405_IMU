@@ -174,8 +174,9 @@ std::optional<Release> latest_release(std::string_view json, std::string_view cu
         const auto candidate = version(std::string_view(tag).substr(prefix.size()));
         if (!candidate || *candidate <= latest)
             continue;
+        const auto filename = "IMUStudio-v" + tag.substr(prefix.size()) + ".exe";
         for (const auto& asset : release.at("assets")) {
-            if (asset.value("name", "") != std::string_view("IMUStudio.exe") || asset.value("state", "") != std::string_view("uploaded") ||
+            if (asset.value("name", "") != filename || asset.value("state", "") != std::string_view("uploaded") ||
                 !asset.contains("digest") || !asset["digest"].is_string())
                 continue;
             const auto digest = asset["digest"].get<std::string>();
@@ -276,7 +277,7 @@ void Updater::download() {
         fs::path path;
         try {
             const auto data = get(stop, L"github.com",
-                L"/" + wide(github_repo) + L"/releases/download/" + wide(release.tag) + L"/IMUStudio.exe", release.bytes);
+                L"/" + wide(github_repo) + L"/releases/download/" + wide(release.tag) + L"/IMUStudio-v" + wide(release.tag.substr(prefix.size())) + L".exe", release.bytes);
             if (data.size() != release.bytes || sha256(data) != release.digest)
                 throw std::runtime_error("更新文件 SHA-256 校验失败");
             const auto target = executable_path();

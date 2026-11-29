@@ -139,7 +139,7 @@ void update() {
     require(digest == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "SHA-256");
     const auto entry = [&](std::string tag, bool prerelease = false, std::string checksum = {}) {
         return "{\"tag_name\":\"" + tag + "\",\"draft\":false,\"prerelease\":" + (prerelease ? "true" : "false") +
-            ",\"assets\":[{\"name\":\"IMUStudio.exe\",\"state\":\"uploaded\",\"size\":3,\"digest\":\"sha256:" +
+            ",\"assets\":[{\"name\":\"IMUStudio-v" + tag.substr(tag.find('v') + 1) + ".exe\",\"state\":\"uploaded\",\"size\":3,\"digest\":\"sha256:" +
             (checksum.empty() ? digest : checksum) + "\"}]}";
     };
     const auto json = "[" + entry("imustudio-v1.10.0") + "," + entry("imustudio-v1.9.0") + "," +

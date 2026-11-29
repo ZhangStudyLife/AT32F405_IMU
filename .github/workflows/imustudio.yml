@@ -57,5 +57,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" IMUStudio.exe --repo "$GITHUB_REPOSITORY" \
+          version="${GITHUB_REF_NAME#imustudio-v}"
+          file="IMUStudio-v$version.exe"
+          mv IMUStudio.exe "$file"
+          assets=("$file")
+          # One bridge release for clients through 1.0.4, which request this exact name.
+          if [[ "$version" == "1.0.5" ]]; then
+            cp "$file" IMUStudio.exe
+            assets+=("IMUStudio.exe#Legacy automatic update")
+          fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --latest=false --title "IMUStudio ${GITHUB_REF_NAME#imustudio-v}" --generate-notes
