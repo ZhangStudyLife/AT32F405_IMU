@@ -59,6 +59,20 @@ void protocol() {
     }
     require(parsed == 15 && parser.counts.crc == 15, "stream resync");
 
+    const auto heater_cmd = command_frame(7, {SetHeater, {1, 55, 0xe7, 0xff}});
+    require(heater_cmd[3] == 5 && heater_cmd[8] == 11 && heater_cmd[11] == 0xe7, "heater command with negative offset");
+    Model thermal;
+    // raw 50 C, PWM 25%, offset -2.5 C, target 55 C, PID running, fresh
+    constexpr std::array<Byte, 13> heat{0, 0, 0x48, 0x42, 0, 0, 0xc8, 0x41, 0xe7, 0xff, 55, 1, 1};
+    const auto wire = encode(0x13, 200, heat);
+    for (auto b : wire)
+        parser.feed(Bytes(&b, 1), [&](Frame f) { require(thermal.consume(f, 123), "heater frame"); });
+    const auto &reading = thermal.state.heater;
+    require(reading && reading->raw_c == 50 && reading->duty == 25 && reading->offset_tenths == -25 &&
+                reading->target == 55 && reading->state == 1 && reading->fresh,
+            "heater telemetry layout");
+    require(valid_reply(std::array<Byte, 2>{SetHeater, 12}), "heater rejection");
+
     SampleClock clock;
     Sample before, after, lost;
     before.seq = 0xfffffffe;

@@ -1,0 +1,8 @@
+LR_BOOT 0x08000000 0x2000 {
+  ER_BOOT 0x08000000 0x2000 {
+    *.o (RESET, +First)
+    *(InRoot$$Sections)
+    .ANY (+RO)
+  }
+  RW_RAM 0x20000000 0x117F8 { .ANY (+RW +ZI) }
+}

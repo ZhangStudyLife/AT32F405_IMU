@@ -3,7 +3,8 @@
 #include "platform.h"
 typedef struct {
     uint32_t time_us, edge_cycles;
-    int16_t gyro[3], accel[3];
+    int16_t gyro[3], accel[3], temperature;
+    uint8_t new_temperature;
 } ImuSample;
 typedef struct {
     uint32_t id, phase, error, dma_timeouts, dma_errors, drdy_count, overlaps;

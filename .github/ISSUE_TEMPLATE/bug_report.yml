@@ -1,0 +1,21 @@
+name: 故障报告
+description: 报告固件、串口升级或 IMUStudio 的可复现问题
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写相关的板卡版本、固件 CRC 或提交号、IMUStudio 版本、系统与串口波特率。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤、预期和实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 诊断信息
+      description: 可附串口日志、断开时的升级进度或 Actions 运行链接。

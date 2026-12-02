@@ -1,5 +1,7 @@
 #include "uart.h"
 #include "imu.h"
+#include "heater.h"
+#include "boot/layout.h"
 #include <string.h>
 
 UARTConfig uart_config={2000000,1000,1,0};
@@ -10,9 +12,9 @@ static volatile uint32_t rx_wrap, rx_fault;
 static uint32_t rx_read, partial_us, tx_started, tx_limit, switch_us, last_frame;
 static uint32_t tx_dropped, tx_errors, rx_errors, crc_errors;
 static unsigned tx_length, request_length, pending, decimation, enabled=1;
-enum { RUN, SWITCH_ACK, SWITCH_DELAY, SAVE_DRAIN, SAVE_WAIT };
+enum { RUN, SWITCH_ACK, SWITCH_DELAY, SAVE_DRAIN, SAVE_WAIT, ENTER_BOOT };
 static unsigned phase;
-static uint32_t report_us;
+static uint32_t report_us, heat_report_ms;
 
 static uint32_t get32(const void *p)
 {
@@ -306,6 +308,35 @@ static void command(const IMUState *s)
         if(request[3]!=1) { result=UART_BAD_ARGUMENT; break; }
         result=(unsigned)IMU_Command(CMD_RESTART);
         break;
+    case 13:
+        if (request[3] != 1) {
+            result = UART_BAD_ARGUMENT;
+            break;
+        }
+        put32(tx + 10, OTA_TARGET);
+        memcpy(tx + 14, (const void *)OTA_ACTIVE_META, 8);
+        extra = 12;
+        break;
+    case 12:
+        if (request[3] != 5 || get32(request + 9) != OTA_ENTER_KEY) {
+            result = UART_BAD_ARGUMENT;
+            break;
+        }
+        if (s->maintenance || (cal_status.state >= CAL_READY && cal_status.state <= CAL_SOLVING)) {
+            result = CAL_BUSY;
+            break;
+        }
+        heater_sensor_stopped();
+        phase = ENTER_BOOT;
+        break;
+    case 11:
+        if (request[3] != 5) {
+            result = UART_BAD_ARGUMENT;
+            break;
+        }
+        result = (unsigned)heater_command(request[9], request[10], (int16_t)(request[11] | (request[12] << 8)),
+                                          heartbeat_ms);
+        break;
 #ifdef IMU_TEST
     case 0xf0: /* Test firmware only: no samples / stalled sensor DMA / restart. */
         if(request[3]!=2 || request[9]>2) { result=UART_BAD_ARGUMENT; break; }
@@ -341,12 +372,21 @@ static void process(void)
             crm_periph_reset(CRM_USART2_PERIPH_RESET,TRUE);
             crm_periph_reset(CRM_USART2_PERIPH_RESET,FALSE);
             baud_apply();
-            if(phase==SWITCH_ACK) phase=RUN; /* Failed ACK: retain the old baud. */
+            if (phase == SWITCH_ACK || phase == ENTER_BOOT)
+                phase = RUN; /* Failed ACK: retain the old baud. */
         } else if((DMA1->sts & DMA1_FDT3_FLAG) && (USART2->sts & USART_TDC_FLAG)) {
             DMA1_CHANNEL3->ctrl_bit.chen=0;
             DMA1->clr=DMA1_GL3_FLAG;
             tx_length=0;
         }
+    }
+    if (phase == ENTER_BOOT) {
+        if (!tx_length) {
+            OTA_MAILBOX = OTA_ENTER_KEY;
+            __DSB();
+            NVIC_SystemReset();
+        }
+        return;
     }
     if(phase==SWITCH_ACK) {
         if(!tx_length) { switch_us=micros(); phase=SWITCH_DELAY; }
@@ -386,6 +426,17 @@ static void process(void)
        (uint32_t)(micros()-report_us)>=1000000U) {
         report_us=micros();
         send_frame(0x12,heartbeat_ms,diagnostic(tx+8,s));
+        return;
+    }
+    if (heartbeat_ms - heat_report_ms >= 200) {
+        heat_report_ms = heartbeat_ms;
+        memcpy(tx + 8, &heater.raw_c, 4);
+        memcpy(tx + 12, &heater.duty, 4);
+        memcpy(tx + 16, &heater.offset_tenths, 2);
+        tx[18] = heater.target_c;
+        tx[19] = heater.state;
+        tx[20] = heater.fresh;
+        send_frame(0x13, heat_report_ms, 13);
         return;
     }
     if(!pending) return;

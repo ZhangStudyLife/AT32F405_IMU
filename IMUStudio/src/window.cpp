@@ -1,6 +1,7 @@
 #include "draw.h"
 #include "log.h"
 #include "serial.h"
+#include <cstdio>
 #include "update.h"
 #include "version.h"
 
@@ -17,15 +18,64 @@
 #include <windowsx.h>
 
 namespace {
-enum Page { Live, Wave, Cal, Diagnostics, Logs };
+enum Page { Live, Wave, Cal, Diagnostics, Logs, Thermal };
 enum Id {
-    VersionButton = 100, LiveTab, WaveTab, CalTab, DiagTab, LogTab,
-    PortBox, LinkBaud, Refresh, Probe, Connect,
-    DeviceBaud, DeviceRate, Euler, Quaternion, Raw, Filtered, Apply, PauseOutput, SaveFlash,
-    PlotGroup, TimeBox, Freeze, Follow, ViewReset,
-    GyroCal, AccelCal, CapturePose, SolveCal, CancelCal, ReadParams,
-    ReadStatus, ReadDiag, ResetTiming, Reinitialize, FieldsBox, TimingBox,
-    RecordLog, OpenLog, CloseLog, PlayLog, PlaySpeed, Position, From, To, ExportCsv, CancelExport, EventBox, EndId
+    VersionButton = 100,
+    LiveTab,
+    WaveTab,
+    CalTab,
+    DiagTab,
+    LogTab,
+    HeatTab,
+    PortBox,
+    LinkBaud,
+    Refresh,
+    Probe,
+    Connect,
+    FirmwareButton,
+    DeviceBaud,
+    DeviceRate,
+    Euler,
+    Quaternion,
+    Raw,
+    Filtered,
+    Apply,
+    PauseOutput,
+    SaveFlash,
+    PlotGroup,
+    TimeBox,
+    Freeze,
+    Follow,
+    ViewReset,
+    GyroCal,
+    AccelCal,
+    CapturePose,
+    SolveCal,
+    CancelCal,
+    ReadParams,
+    ReadStatus,
+    ReadDiag,
+    ResetTiming,
+    Reinitialize,
+    FieldsBox,
+    TimingBox,
+    RecordLog,
+    OpenLog,
+    CloseLog,
+    PlayLog,
+    PlaySpeed,
+    Position,
+    From,
+    To,
+    ExportCsv,
+    CancelExport,
+    EventBox,
+    HeatTarget,
+    HeatOffset,
+    HeatStart,
+    HeatStop,
+    HeatClear,
+    EndId
 };
 constexpr std::array baud_labels{L"1 Mbps", L"2 Mbps", L"3 Mbps", L"6 Mbps", L"115200"};
 constexpr std::array windows_sec{2, 5, 10, 20, 30, 60};
@@ -63,7 +113,7 @@ fs::path documents() {
     return error ? fs::path() : logs;
 }
 
-fs::path pick_file(HWND owner, bool save, bool csv, const fs::path& suggested = {}) {
+fs::path pick_file(HWND owner, bool save, bool csv, const fs::path &suggested = {}, bool firmware = false) {
     const auto name = suggested.filename().wstring();
     const auto folder = suggested.parent_path().wstring();
     std::wstring buffer(32768, L'\0');
@@ -71,11 +121,13 @@ fs::path pick_file(HWND owner, bool save, bool csv, const fs::path& suggested = 
     OPENFILENAMEW options{};
     options.lStructSize = sizeof(options);
     options.hwndOwner = owner;
-    options.lpstrFilter = csv ? L"CSV (*.csv)\0*.csv\0\0" : L"IMUStudio 日志 (*.imulog)\0*.imulog\0\0";
+    options.lpstrFilter = firmware ? L"IMU 固件 (*.imu)\0*.imu\0\0"
+                          : csv    ? L"CSV (*.csv)\0*.csv\0\0"
+                                   : L"IMUStudio 日志 (*.imulog)\0*.imulog\0\0";
     options.lpstrFile = buffer.data();
     options.nMaxFile = static_cast<DWORD>(buffer.size());
     options.lpstrInitialDir = folder.empty() ? nullptr : folder.c_str();
-    options.lpstrDefExt = csv ? L"csv" : L"imulog";
+    options.lpstrDefExt = firmware ? L"imu" : csv ? L"csv" : L"imulog";
     options.Flags = OFN_EXPLORER | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST |
         (save ? (csv ? OFN_OVERWRITEPROMPT : 0) : OFN_FILEMUSTEXIST);
     if (!(save ? GetSaveFileNameW(&options) : GetOpenFileNameW(&options)))
@@ -207,7 +259,7 @@ int App::run(int show, bool smoke) {
         const auto dc = GetDC(hwnd_);
         RECT r{};
         GetClientRect(hwnd_, &r);
-        for (const auto page : {Live, Wave, Cal, Diagnostics, Logs}) {
+        for (const auto page : {Live, Wave, Cal, Diagnostics, Logs, Thermal}) {
             tab(page);
             paint(dc, r);
         }
@@ -243,15 +295,42 @@ void App::create() {
             0, 0, 0, 0, hwnd_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), module_, nullptr);
     };
     const auto button = [&](Id id, const wchar_t* label) { make(id, L"BUTTON", label, BS_OWNERDRAW); };
-    for (const auto& [id, label] : std::initializer_list<std::pair<Id, const wchar_t*>>{
-        {VersionButton, L"检查更新"}, {LiveTab, L"实时"}, {WaveTab, L"波形"}, {CalTab, L"标定"},
-        {DiagTab, L"诊断"}, {LogTab, L"日志"}, {Refresh, L"刷新"}, {Probe, L"探测速率"}, {Connect, L"连接"},
-        {Apply, L"应用配置"}, {PauseOutput, L"暂停遥测"}, {SaveFlash, L"保存 Flash"}, {Freeze, L"冻结波形"},
-        {Follow, L"实时跟随"}, {ViewReset, L"恢复视角"}, {GyroCal, L"陀螺标定"}, {AccelCal, L"加速度标定"},
-        {CapturePose, L"采集姿态"}, {SolveCal, L"求解"}, {CancelCal, L"取消标定"}, {ReadParams, L"读参数"},
-        {ReadStatus, L"查询状态"}, {ReadDiag, L"硬件诊断"}, {ResetTiming, L"清零计时"}, {Reinitialize, L"重新初始化"},
-        {RecordLog, L"开始记录"}, {OpenLog, L"打开日志"}, {CloseLog, L"关闭回放"}, {PlayLog, L"播放"},
-        {ExportCsv, L"导出 CSV"}, {CancelExport, L"取消导出"}})
+    for (const auto &[id, label] : std::initializer_list<std::pair<Id, const wchar_t *>>{{VersionButton, L"检查更新"},
+                                                                                         {LiveTab, L"实时"},
+                                                                                         {WaveTab, L"波形"},
+                                                                                         {CalTab, L"标定"},
+                                                                                         {DiagTab, L"诊断"},
+                                                                                         {LogTab, L"日志"},
+                                                                                         {HeatTab, L"恒温"},
+                                                                                         {Refresh, L"刷新"},
+                                                                                         {Probe, L"探测速率"},
+                                                                                         {Connect, L"连接"},
+                                                                                         {FirmwareButton, L"串口升级"},
+                                                                                         {Apply, L"应用配置"},
+                                                                                         {PauseOutput, L"暂停遥测"},
+                                                                                         {SaveFlash, L"保存 Flash"},
+                                                                                         {Freeze, L"冻结波形"},
+                                                                                         {Follow, L"实时跟随"},
+                                                                                         {ViewReset, L"恢复视角"},
+                                                                                         {GyroCal, L"陀螺标定"},
+                                                                                         {AccelCal, L"加速度标定"},
+                                                                                         {CapturePose, L"采集姿态"},
+                                                                                         {SolveCal, L"求解"},
+                                                                                         {CancelCal, L"取消标定"},
+                                                                                         {ReadParams, L"读参数"},
+                                                                                         {ReadStatus, L"查询状态"},
+                                                                                         {ReadDiag, L"硬件诊断"},
+                                                                                         {ResetTiming, L"清零计时"},
+                                                                                         {Reinitialize, L"重新初始化"},
+                                                                                         {RecordLog, L"开始记录"},
+                                                                                         {OpenLog, L"打开日志"},
+                                                                                         {CloseLog, L"关闭回放"},
+                                                                                         {PlayLog, L"播放"},
+                                                                                         {ExportCsv, L"导出 CSV"},
+                                                                                         {CancelExport, L"取消导出"},
+                                                                                         {HeatStart, L"启动恒温"},
+                                                                                         {HeatStop, L"停止加热"},
+                                                                                         {HeatClear, L"解除锁定"}})
         button(id, label);
     constexpr std::array group_labels{L"欧拉角", L"四元数", L"原始六轴", L"滤波六轴"};
     for (int i = 0; i < 4; ++i) {
@@ -259,7 +338,7 @@ void App::create() {
         make(id, L"BUTTON", group_labels[i], BS_AUTOCHECKBOX);
         SetWindowTheme(ctrl(id), L"", L"");
     }
-    for (const Id id : {PortBox, LinkBaud, DeviceBaud, DeviceRate, PlotGroup, TimeBox, PlaySpeed})
+    for (const Id id : {PortBox, LinkBaud, DeviceBaud, DeviceRate, PlotGroup, TimeBox, PlaySpeed, HeatTarget})
         make(id, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL);
     for (unsigned i = 0; i < baud_labels.size(); ++i) {
         add(LinkBaud, baud_labels[i]);
@@ -281,6 +360,11 @@ void App::create() {
     select(TimeBox, 2);
     select(PlotGroup, 0);
     select(PlaySpeed, 2);
+    for (int c = 35; c <= 55; ++c)
+        add(HeatTarget, (std::to_wstring(c) + L" °C").c_str());
+    select(HeatTarget, 20);
+    make(HeatOffset, L"EDIT", L"0.0", WS_BORDER | ES_AUTOHSCROLL);
+    SendMessageW(ctrl(HeatOffset), EM_SETLIMITTEXT, 8, 0);
     check(Euler, true);
     make(Position, TRACKBAR_CLASSW, L"", TBS_NOTICKS);
     SetWindowTheme(ctrl(Position), L"", L"");
@@ -312,7 +396,7 @@ void App::fonts(int dpi) {
         SendMessageW(hwnd, WM_SETFONT, reinterpret_cast<WPARAM>(fonts_.body), FALSE);
     for (const Id id : {FieldsBox, TimingBox, EventBox})
         SendMessageW(ctrl(id), WM_SETFONT, reinterpret_cast<WPARAM>(fonts_.mono), FALSE);
-    for (const Id id : {PortBox, LinkBaud, DeviceBaud, DeviceRate, PlotGroup, TimeBox, PlaySpeed})
+    for (const Id id : {PortBox, LinkBaud, DeviceBaud, DeviceRate, PlotGroup, TimeBox, PlaySpeed, HeatTarget})
         SendMessageW(ctrl(id), CB_SETITEMHEIGHT, static_cast<WPARAM>(-1), fonts_.px(22));
 }
 
@@ -328,8 +412,9 @@ void App::layout() {
     };
     const auto field = [&](Id id, int x, int y, int width) { place(id, x, y, width, 210); };
     place(VersionButton, right - 112, 23, 112);
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 6; ++i)
         place(static_cast<Id>(LiveTab + i), 22 + i * 78, 68, 70);
+    place(FirmwareButton, 506, 68, 88);
     field(PortBox, 67, 120, 184);
     field(LinkBaud, 262, 120, 94);
     place(Refresh, 368, 118, 54);
@@ -368,6 +453,12 @@ void App::layout() {
     place(FieldsBox, 36, 291, half - 57, std::max(30, height_ - 354));
     place(TimingBox, half + 21, 291, half - 57, std::max(30, height_ - 354));
 
+    field(HeatTarget, 119, 177, 85);
+    place(HeatOffset, 345, 177, 72, 27);
+    place(HeatStart, 437, 175, 92);
+    place(HeatStop, 539, 175, 92);
+    place(HeatClear, 641, 175, 92);
+
     place(RecordLog, 22, 170, 96);
     place(OpenLog, 128, 170, 96);
     place(CloseLog, 234, 170, 96);
@@ -393,11 +484,13 @@ void App::tab(Page page) {
             show = page == Cal;
         else if (id <= TimingBox)
             show = page == Diagnostics;
-        else
+        else if (id <= EventBox)
             show = page == Logs;
+        else
+            show = page == Thermal;
         ShowWindow(ctrl(static_cast<Id>(id)), show ? SW_SHOWNA : SW_HIDE);
     }
-    for (int id = VersionButton; id <= Connect; ++id)
+    for (int id = VersionButton; id <= FirmwareButton; ++id)
         ShowWindow(ctrl(static_cast<Id>(id)), SW_SHOWNA);
     serial_.profiling = page == Diagnostics;
     layout();
@@ -456,6 +549,7 @@ void App::tick(bool force) {
             latest_event_ = model_.events.back().id;
             redraw = true;
         }
+        redraw |= view_.link != model_.state.link;
         view_ = model_.state;
     }
     if (!delta_.empty()) {
@@ -527,7 +621,13 @@ void App::sync_controls() {
     const bool fresh = status && (*status)[Status::Phase] == 6 && !((*status)[Status::Flags] & sensor_fault) &&
         view_.diagnostic && diag[Diagnostic::SampleAge] < 10000;
     const unsigned poses = status ? (*status)[Status::Poses] : 0;
-    change(Connect, closing_ ? L"关闭中" : probing_ ? L"停止探测" : live ? L"断开" : L"连接");
+    enable(FirmwareButton, !closing_ && !playing_.running && !recording_.running && !serial_.busy() && !probing_ &&
+                               !ports_.empty() && (!live || !calibrating));
+    change(Connect, serial_.upgrading() ? L"暂停升级"
+                    : closing_          ? L"关闭中"
+                    : probing_          ? L"停止探测"
+                    : live              ? L"断开"
+                                        : L"连接");
     for (const Id id : {PortBox, LinkBaud, Refresh, Probe})
         enable(id, !closing_ && !live && !playing_.running && (id == Refresh || !ports_.empty()));
     enable(Connect, !closing_ && !playing_.running && (live || !ports_.empty()));
@@ -540,6 +640,13 @@ void App::sync_controls() {
     enable(CapturePose, writable && fresh && mode == 2 && state == 1 && poses < 128);
     enable(SolveCal, writable && mode == 2 && state == 1 && poses >= 12);
     enable(CancelCal, writable && calibrating);
+    const auto &heat = view_.heater;
+    const bool connected_heat = writable && heat && now_ns() - heat->received < 1000000000LL;
+    enable(HeatStart, connected_heat && heat->fresh && heat->state == 0);
+    enable(HeatStop, writable && heat && heat->state == 1);
+    enable(HeatClear, connected_heat && heat->state > 1);
+    enable(HeatTarget, connected_heat && heat->state == 0);
+    enable(HeatOffset, connected_heat && heat->state == 0);
     enable(ResetTiming, writable);
     enable(Reinitialize, writable && normal_clock);
     for (const Id id : {ReadStatus, ReadDiag, ReadParams})
@@ -628,7 +735,7 @@ void App::log_events() {
 
 void App::draw_button(const DRAWITEMSTRUCT& item) {
     const auto id = item.CtlID;
-    const bool nav = id >= LiveTab && id <= LogTab;
+    const bool nav = id >= LiveTab && id <= HeatTab;
     const bool active = nav && id == LiveTab + static_cast<UINT>(page_);
     const bool disabled = item.itemState & ODS_DISABLED;
     const bool primary = id == Connect || id == Apply || id == RecordLog || id == PlayLog ||
@@ -765,6 +872,34 @@ void App::paint(HDC dc, RECT affected) {
                 p.text(bounds(200 + span * col, y, 200 + span * (col + 1), y + step),
                     view_.calibration ? significant(view_.calibration->values[row * 3 + col], 8) : L"—", fonts_.mono);
         }
+    } else if (page_ == Thermal) {
+        p.text(bounds(22, 172, 117, 207), L"目标温度", fonts_.body);
+        p.text(bounds(223, 172, 342, 207), L"校正偏移 / °C", fonts_.body);
+        const auto &heat = view_.heater;
+        const bool current = heat && (view_.replay || (view_.port_open && now_ns() - heat->received < 1000000000LL));
+        constexpr std::array states{L"已关闭",
+                                    L"PID 控温中",
+                                    L"保护锁定 · 温度采样中断或无效",
+                                    L"保护锁定 · 超温",
+                                    L"保护锁定 · 升温不足",
+                                    L"保护锁定 · 达温超时",
+                                    L"保护锁定 · 持续高功率"};
+        p.fill(bounds(22, 223, right, 390), paper);
+        p.border(bounds(22, 223, right, 390));
+        p.text(bounds(40, 234, right - 16, 266), current ? states[heat->state] : L"等待控温固件回传", fonts_.strong);
+        const bool valid = current && heat->fresh;
+        p.text(bounds(40, 275, right - 16, 322),
+               valid ? fixed(heat->raw_c + 0.1 * heat->offset_tenths, 2) + L" °C" : L"— °C", fonts_.number);
+        if (current) {
+            const auto raw = valid ? fixed(heat->raw_c, 2) + L" °C" : L"—";
+            p.text(bounds(40, 332, right - 16, 370),
+                   L"原始温度  " + raw + L"     生效偏移  " + fixed(0.1 * heat->offset_tenths, 1) + L" °C     目标  " +
+                       std::to_wstring(heat->target) + L" °C     PWM  " + fixed(heat->duty, 1) + L"%",
+                   fonts_.body);
+        }
+        p.text(bounds(22, 399, right, 430),
+               L"校正偏移 = 热平衡时的参考温度 − 芯片原始温度。启动时应用设置，复位后加热关闭。", fonts_.caption,
+               muted);
     } else if (page_ == Diagnostics) {
         const int half = width_ / 2;
         const auto& c = view_.parse;
@@ -829,7 +964,7 @@ void App::command(Id id, int code) {
     if (closing_)
         return;
     try {
-        if (id >= LiveTab && id <= LogTab) {
+        if (id >= LiveTab && id <= HeatTab) {
             tab(static_cast<Page>(id - LiveTab));
             return;
         }
@@ -845,6 +980,15 @@ void App::command(Id id, int code) {
             else
                 updater_.check();
             break;
+        case FirmwareButton: {
+            const int port = selected(PortBox), baud = selected(LinkBaud);
+            if (port < 0 || baud < 0)
+                break;
+            auto path = pick_file(hwnd_, false, false, {}, true);
+            if (!path.empty())
+                serial_.upgrade(ports_[port], baud_rates[baud], std::move(path));
+            break;
+        }
         case Refresh: refresh_ports(); break;
         case Probe:
         case Connect: {
@@ -900,6 +1044,26 @@ void App::command(Id id, int code) {
             break;
         case Follow: charts_.follow(); break;
         case ViewReset: board_.reset(); break;
+        case HeatStart: {
+            const auto text = get_text(ctrl(HeatOffset));
+            wchar_t *end;
+            const auto offset = std::wcstod(text.c_str(), &end);
+            if (end == text.c_str() || *end || !(offset >= -15 && offset <= 15)) {
+                notice(L"温度校正偏移须为 −15 至 +15 °C");
+                break;
+            }
+            const auto tenths = static_cast<std::uint16_t>(std::lround(offset * 10));
+            send({SetHeater,
+                  {1, static_cast<Byte>(35 + selected(HeatTarget)), static_cast<Byte>(tenths),
+                   static_cast<Byte>(tenths >> 8)}});
+            break;
+        }
+        case HeatStop:
+            send({SetHeater, {0}});
+            break;
+        case HeatClear:
+            send({SetHeater, {2}});
+            break;
         case ReadParams: send({Parameters}); break;
         case ReadStatus: send({Query}); break;
         case ReadDiag: send({Diagnose}); break;
@@ -1110,7 +1274,26 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     bool smoke = false;
     try {
         smoke = argc == 2 && std::wstring_view(argv[1]) == L"--smoke-test";
-        if (argc == 4 && std::wstring_view(argv[1]) == L"--apply-update") {
+        if (argc >= 2 && std::wstring_view(argv[1]) == L"--flash") {
+            if (argc != 4 && argc != 5) {
+                std::fputs("Usage: IMUStudio.exe --flash COM15 firmware.imu [baud]\n", stderr);
+            } else {
+                auto ports = serial_ports();
+                auto port = std::ranges::find(ports, std::wstring(argv[2]), &Port::name);
+                int baud = argc == 5 ? _wtoi(argv[4]) : 2000000;
+                if (port != ports.end() && std::ranges::find(baud_rates, baud) != baud_rates.end()) {
+                    Model model;
+                    Recorder recorder;
+                    Serial serial(model, recorder);
+                    serial.upgrade(*port, baud, argv[3]);
+                    while (serial.running())
+                        Sleep(50);
+                    result = serial.upgrade_ok() ? 0 : 1;
+                    std::fprintf(stderr, "%s\n", utf8(model.state.link).c_str());
+                } else
+                    std::fputs("Unknown port or baud rate\n", stderr);
+            }
+        } else if (argc == 4 && std::wstring_view(argv[1]) == L"--apply-update") {
             result = apply_update(argv[2], argv[3]);
         } else {
             if (argc == 4 && std::wstring_view(argv[1]) == L"--remove-update")
@@ -1118,7 +1301,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             result = App(instance).run(show, smoke);
         }
     } catch (const std::exception& error) {
-        if (!smoke)
+        if (argc >= 2 && std::wstring_view(argv[1]) == L"--flash")
+            std::fprintf(stderr, "%s\n", error.what());
+        else if (!smoke)
             MessageBoxW(nullptr, wide(error.what()).c_str(), L"IMUStudio", MB_ICONERROR);
     }
     LocalFree(argv);
