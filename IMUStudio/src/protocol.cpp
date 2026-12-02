@@ -59,6 +59,7 @@ void Parser::feed(Bytes bytes, const std::function<void(Frame)>& receive) {
             break;
         const Byte kind = data[pos + 2], length = data[pos + 3];
         if ((kind == 1 && (length < 18 || length > 82)) || (kind == 0x12 && length != 56) ||
+            (kind == 0x13 && length != 13) || (kind == 0x21 && length != 26) ||
             (kind == 0x11 && (length < 2 || length > 134)) || (kind == 0x10 && (length < 1 || length > 8))) {
             ++counts.length;
             ++pos;
@@ -73,7 +74,7 @@ void Parser::feed(Bytes bytes, const std::function<void(Frame)>& receive) {
             ++pos;
             continue;
         }
-        if (kind == 1 || (kind >= 0x10 && kind <= 0x12))
+        if (kind == 1 || (kind >= 0x10 && kind <= 0x13) || kind == 0x21)
             receive({raw});
         pos += size;
     }
@@ -132,8 +133,8 @@ bool decode_sample(Frame frame, Sample& sample) {
 }
 
 bool valid_reply(Bytes p) {
-    constexpr std::array sizes{0, 132, 0, 0, 0, 0, 41, 0, 56, 64, 0};
-    if (p.size() < 2 || p[0] < Query || p[0] > Reinit)
+    constexpr std::array sizes{0, 132, 0, 0, 0, 0, 41, 0, 56, 64, 0, 0};
+    if (p.size() < 2 || p[0] < Query || p[0] > SetHeater)
         return false;
     if (p.size() != static_cast<std::size_t>(2 + (p[1] ? 0 : sizes[p[0]])))
         return false;
@@ -161,7 +162,7 @@ std::vector<Byte> encode(Byte kind, std::uint32_t seq, Bytes payload) {
 std::vector<Byte> command_frame(std::uint32_t seq, const Command& command) {
     std::array<Byte, 8> payload{command.op};
     std::ranges::copy(command.args, payload.begin() + 1);
-    constexpr std::array lengths{0, 1, 8, 2, 2, 1, 2, 1, 1, 1, 1};
+    constexpr std::array lengths{0, 1, 8, 2, 2, 1, 2, 1, 1, 1, 1, 5};
     return encode(0x10, seq, Bytes(payload).first(lengths[command.op]));
 }
 

@@ -18,9 +18,23 @@ __STATIC_FORCEINLINE uint32_t cycles(void)
 }
 __STATIC_FORCEINLINE uint32_t micros(void) { return TMR2->cval; }
 
-enum { PROF_ACQUIRE, PROF_DRIVER, PROF_PREPROCESS, PROF_FILTER, PROF_MAHONY,
-       PROF_EULER, PROF_CAL_SAMPLE, PROF_CAL_SLICE, PROF_CAL_TOTAL,
-       PROF_FRAME, PROF_PROCESS, PROF_IRQ, PROF_SAVE, PROF_UART, PROF_COUNT };
+enum {
+    PROF_ACQUIRE,
+    PROF_DRIVER,
+    PROF_PREPROCESS,
+    PROF_FILTER,
+    PROF_AHRS,
+    PROF_EULER,
+    PROF_CAL_SAMPLE,
+    PROF_CAL_SLICE,
+    PROF_CAL_TOTAL,
+    PROF_FRAME,
+    PROF_PROCESS,
+    PROF_IRQ,
+    PROF_SAVE,
+    PROF_UART,
+    PROF_COUNT
+};
 typedef struct {
     uint32_t count, last, min, max;
     uint64_t total;

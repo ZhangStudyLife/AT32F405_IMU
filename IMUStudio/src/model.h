@@ -46,6 +46,14 @@ struct Event {
     std::wstring text;
 };
 
+struct HeaterReading {
+    float raw_c, duty;
+    int offset_tenths;
+    Byte target, state;
+    bool fresh;
+    Ns received;
+};
+
 struct Snapshot {
     std::uint64_t generation{}, total{}, missing{}, invalid{}, status_serial{};
     Ns origin{}, last_data{}, last_rx{};
@@ -54,6 +62,7 @@ struct Snapshot {
     std::optional<Sample> latest;
     std::optional<Status> status;
     std::optional<Diagnostic> diagnostic;
+    std::optional<HeaterReading> heater;
     std::optional<Calibration> calibration;
     std::array<Timing, stage_names.size()> timing{};
     std::wstring link{L"未连接"}, saved{L"保存状态未确认"};

@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "heater.h"
 #include <string.h>
 
 volatile uint32_t heartbeat_ms;
@@ -37,6 +38,38 @@ void SysTick_Handler(void)
     profile_add(PROF_IRQ, cycles() - start);
 }
 
+/* TMR2 is the 1 MHz system clock. PA0 also exposes TMR9_CH2C (MUX3). */
+static uint32_t pwm_period;
+void heater_pwm_set(float percent) {
+    uint32_t ticks = (uint32_t)(percent * (0.01f * pwm_period) + 0.5f);
+    TMR9->c2dt = ticks;
+    /* With output disabled the gate pulldown holds the MOSFET off. */
+    tmr_output_enable(TMR9, ticks ? TRUE : FALSE);
+}
+
+static void heater_output_init(void) {
+    gpio_init_type gpio;
+    tmr_output_config_type channel;
+    crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, TRUE);
+    crm_periph_clock_enable(CRM_TMR9_PERIPH_CLOCK, TRUE);
+    pwm_period = system_core_clock / 20000U;
+    tmr_base_init(TMR9, pwm_period - 1, 0);
+    tmr_output_default_para_init(&channel);
+    channel.oc_mode = TMR_OUTPUT_CONTROL_PWM_MODE_A;
+    channel.oc_output_state = TRUE;
+    channel.occ_output_state = TRUE;
+    channel.occ_polarity = TMR_OUTPUT_ACTIVE_LOW; /* Invert CH2C back to active high. */
+    tmr_output_channel_config(TMR9, TMR_SELECT_CHANNEL_2, &channel);
+    heater_pwm_set(0);
+    tmr_counter_enable(TMR9, TRUE);
+    gpio_default_para_init(&gpio);
+    gpio.gpio_pins = GPIO_PINS_0;
+    gpio.gpio_mode = GPIO_MODE_MUX;
+    gpio.gpio_pull = GPIO_PULL_DOWN;
+    gpio_pin_mux_config(GPIOA, GPIO_PINS_SOURCE0, GPIO_MUX_3);
+    gpio_init(GPIOA, &gpio);
+}
+
 int platform_init(void)
 {
     uint32_t start;
@@ -68,6 +101,15 @@ timebase:
     tmr_32_bit_function_enable(TMR2, TRUE);
     tmr_base_init(TMR2, 0xffffffffU, system_core_clock / 1000000U - 1U);
     tmr_counter_enable(TMR2, TRUE);
+    heater_output_init();
+    /* Independent low-speed clock, nominally 35 kHz: about 0.91 s. */
+    wdt_enable();
+    wdt_register_write_enable(TRUE);
+    wdt_divider_set(WDT_CLK_DIV_32);
+    wdt_reload_value_set(999);
+    while (wdt_flag_get(WDT_DIVF_UPDATE_FLAG | WDT_RLDF_UPDATE_FLAG) != RESET) {
+    }
+    wdt_counter_reload();
     /* 100 us wakeups handle startup deadlines / missing DRDY without spinning. */
     SysTick_Config(system_core_clock / 10000U);
     NVIC_SetPriority(SysTick_IRQn, 2);

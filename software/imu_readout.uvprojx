@@ -275,8 +275,8 @@
               </OCR_RVCT3>
               <OCR_RVCT4>
                 <Type>1</Type>
-                <StartAddress>0x8000000</StartAddress>
-                <Size>0x1fc00</Size>
+                <StartAddress>0x8002000</StartAddress>
+                <Size>0xe000</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -339,7 +339,7 @@
               <MiscControls>-std=c99 -ffp-model=precise -fno-math-errno</MiscControls>
               <Define>AT32F405KBU7_4,USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>&quot;$S/Device/Include&quot;;&quot;$S/Device/Firmware/Peripherals/inc&quot;;./vendor/CMSIS/Core/Include</IncludePath>
+              <IncludePath>"$S/Device/Include";"$S/Device/Firmware/Peripherals/inc";./vendor/CMSIS/Core/Include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -419,6 +419,16 @@
               <FilePath>$$Device:AT32F405KBU7-4$Device/Firmware/Peripherals/src/at32f402_405_spi.c</FilePath>
             </File>
             <File>
+              <FileName>heater.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>heater.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f402_405_wdt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>$$Device:AT32F405KBU7-4$Device/Firmware/Peripherals/src/at32f402_405_wdt.c</FilePath>
+            </File>
+            <File>
               <FileName>platform.c</FileName>
               <FileType>1</FileType>
               <FilePath>platform.c</FilePath>
@@ -439,9 +449,9 @@
               <FilePath>storage.c</FilePath>
             </File>
             <File>
-              <FileName>MahonyAhrs.c</FileName>
+              <FileName>tilt.c</FileName>
               <FileType>1</FileType>
-              <FilePath>MahonyAhrs.c</FilePath>
+              <FilePath>tilt.c</FilePath>
             </File>
             <File>
               <FileName>IMU_Filtter.c</FileName>

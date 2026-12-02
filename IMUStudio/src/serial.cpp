@@ -1,6 +1,7 @@
 #include "serial.h"
 #include "log.h"
 #include "win.h"
+#include "firmware.h"
 
 #include <algorithm>
 #include <setupapi.h>
@@ -62,12 +63,13 @@ private:
 };
 
 bool changes_device(Op op) {
-    return op == Configure || op == Output || op == Calibrate || op == Save || op == ClearProfile || op == Reinit;
+    return op == Configure || op == Output || op == Calibrate || op == Save || op == ClearProfile || op == Reinit ||
+           op == SetHeater;
 }
 
 constexpr Ns ms = 1000000;
-constexpr std::array op_names{L"", L"查询状态", L"应用通信设置", L"遥测输出", L"标定", L"保存到 Flash",
-                              L"计时查询", L"清零计时", L"硬件诊断", L"读取标定", L"重新初始化"};
+constexpr std::array op_names{L"",         L"查询状态", L"应用通信设置", L"遥测输出", L"标定",       L"保存到 Flash",
+                              L"计时查询", L"清零计时", L"硬件诊断",     L"读取标定", L"重新初始化", L"恒温控制"};
 }
 
 std::vector<Port> serial_ports() {
@@ -119,6 +121,86 @@ void Serial::start(Port port, int baud, bool detecting) {
             probe(stop, port);
         else
             run(stop, port, baud);
+        running_ = false;
+    });
+}
+
+void Serial::upgrade(Port port, int baud, std::filesystem::path path) {
+    if (upgrading_)
+        return;
+    if (thread_.joinable()) {
+        thread_.request_stop();
+        thread_.join();
+    }
+    upgrade_ok_ = false;
+    running_ = busy_ = upgrading_ = true;
+    thread_ = std::jthread([this, port = std::move(port), baud, path = std::move(path)](std::stop_token stop) {
+        const auto status = [&](std::wstring s) {
+            std::lock_guard lock(model_.mutex);
+            model_.state.link = std::move(s);
+        };
+        try {
+            const auto image = read_firmware(path);
+            unsigned seq = static_cast<unsigned>(now_ns());
+            bool finished = false, awaiting_app = false;
+            unsigned furthest = 0;
+            Ns reconnect_until = now_ns() + 15000 * ms;
+            while (!finished) {
+                if (stop.stop_requested())
+                    throw FirmwareError("Upload interrupted");
+                if (now_ns() > reconnect_until)
+                    throw FirmwareError("Connection timed out; select the same package to resume");
+                try {
+                    PortIo io(port.name, 115200);
+                    Parser parser;
+                    const auto send = [&](Byte kind, Bytes p, int timeout) {
+                        parser.boundary();
+                        io.send(encode(kind, ++seq, p));
+                        Ns until = now_ns() + timeout * ms;
+                        std::vector<Byte> received;
+                        while (now_ns() < until && !stop.stop_requested() && received.empty()) {
+                            parser.feed(io.read(), [&](Frame f) {
+                                if (f.kind() == kind + 1 && f.seq() == seq && !f.payload().empty() &&
+                                    f.payload()[0] == p[0])
+                                    received.assign(f.payload().begin(), f.payload().end());
+                            });
+                        }
+                        return received;
+                    };
+                    finished = firmware_attempt(
+                        image, baud, port.ch340, awaiting_app, [&](int speed) { io.baud(speed); }, send,
+                        [&](unsigned done, unsigned total) {
+                            if (done > furthest) {
+                                furthest = done;
+                                reconnect_until = now_ns() + 15000 * ms;
+                            }
+                            status(L"串口升级 " + std::to_wstring(100 * done / total) + L"% · " +
+                                   std::to_wstring(done) + L" B");
+                        });
+                    if (!finished) {
+                        status(awaiting_app ? L"等待新固件启动" : L"等待 Bootloader");
+                        Sleep(awaiting_app ? 800 : 200);
+                    }
+                } catch (const FirmwareError &) {
+                    throw;
+                } catch (const std::exception &) {
+                    if (now_ns() > reconnect_until)
+                        throw;
+                    status(L"等待串口重连 · 将从已确认的页继续");
+                    Sleep(250);
+                }
+            }
+            note(L"串口升级完成，已从运行中的应用读回固件 CRC");
+            status(L"固件已验证 · 可连接");
+            upgrade_ok_ = true;
+        } catch (const std::exception &e) {
+            auto msg = stop.stop_requested() ? std::wstring(L"升级已暂停，可选择同一文件续传")
+                                             : L"升级未完成 · " + wide(e.what());
+            note(msg, "WARN");
+            status(msg);
+        }
+        busy_ = false;
+        upgrading_ = false;
         running_ = false;
     });
 }
@@ -177,7 +259,7 @@ void Serial::run(std::stop_token stop, Port port, int baud) {
                     cal_before = (*state.status)[Status::CalState];
                 parser.feed(input, [&](Frame frame) {
                     const auto p = frame.payload();
-                    bool accepted = frame.kind() == 1 || frame.kind() == 0x12;
+                    bool accepted = frame.kind() == 1 || frame.kind() == 0x12 || frame.kind() == 0x13;
                     if (frame.kind() == 0x11 && pending && !completed && now <= pending->deadline &&
                         frame.seq() == pending->seq && p[0] == pending->command.op) {
                         if (valid_reply(p)) {

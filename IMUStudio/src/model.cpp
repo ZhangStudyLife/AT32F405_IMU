@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 
 Ns now_ns() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -120,6 +121,14 @@ bool Model::consume(Frame frame, Ns ns) {
             apply(static_cast<Op>(p[0]), p.subspan(2));
         }
         break;
+    case 0x13: {
+        const auto raw = f32(p, 0), duty = f32(p, 4);
+        const auto offset = static_cast<std::int16_t>(p[8] | (p[9] << 8));
+        if (!std::isfinite(raw) || !(duty >= 0 && duty <= 100) || p[11] > 6 || p[12] > 1)
+            return false;
+        state.heater = HeaterReading{raw, duty, offset, p[10], p[11], p[12] != 0, ns};
+        break;
+    }
     case 0x12:
         apply(Diagnose, p);
         break;

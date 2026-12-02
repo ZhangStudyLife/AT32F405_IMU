@@ -1,12 +1,12 @@
 #include "imu.h"
-#include "MahonyAhrs.h"
+#include "heater.h"
+#include "tilt.h"
 #include "IMU_Filtter.h"
 #include "storage.h"
 #include <math.h>
 
 volatile uint32_t boot_error;
 static IMUState state;
-static MahonyAhrs_t ahrs;
 static uint32_t last_sample, last_solver_us, solve_start, save_start;
 static uint32_t stale, seeded, erase_requested;
 
@@ -17,7 +17,10 @@ static void restart(void)
     state.valid=state.warmup=0;
     seeded=last_sample=stale=0;
     IMUFilter_Init();
-    MahonyAhrs_Init(&ahrs);
+    Tilt_Reset();
+    state.q[0] = 1;
+    state.q[1] = state.q[2] = state.q[3] = 0;
+    heater_sensor_stopped();
     sensor_init();
 }
 
@@ -27,16 +30,6 @@ void IMU_Init(void)
     storage_load();
     if (!boot_error) restart();
     profile_reset();
-}
-
-/* Initial tilt in native sensor axes, including the inverted orientation. */
-static void seed_attitude(const float a[3])
-{
-    float roll=atan2f(a[1],a[2]);
-    float pitch=atan2f(-a[0],sqrtf(a[1]*a[1]+a[2]*a[2]));
-    float cr=cosf(roll*0.5f), sr=sinf(roll*0.5f);
-    float cp=cosf(pitch*0.5f), sp=sinf(pitch*0.5f);
-    ahrs.q0=cr*cp; ahrs.q1=sr*cp; ahrs.q2=cr*sp; ahrs.q3=-sr*sp;
 }
 
 #ifdef IMU_TEST
@@ -81,6 +74,7 @@ int IMU_Command(uint32_t cmd)
         }
         state.valid=0; state.maintenance=1; state.save_result=0;
         erase_requested=cmd==CMD_ERASE_CAL;
+        heater_sensor_stopped();
         sensor_stop(); save_start=cycles(); storage_start(erase_requested);
         break;
     case CMD_PROFILE_RESET:
@@ -116,7 +110,12 @@ void IMU_Process(void)
     result=sensor_poll(&sample);
     profile_add(PROF_DRIVER,cycles()-start);
     if(!last_sample && sensor_status.phase==6) last_sample=micros();
+    heater_check_age(heartbeat_ms);
+    if (result < 0)
+        heater_sensor_stopped();
     if(result==1) {
+        if (sample.new_temperature)
+            heater_sample(sample.temperature, heartbeat_ms);
         period=last_sample ? sample.time_us-last_sample:1000;
         last_sample=sample.time_us;
         stale=0;
@@ -126,7 +125,11 @@ void IMU_Process(void)
         if(period>state.period_max) state.period_max=period;
         if(period>1500) state.missed+=(period+500)/1000-1;
         if(!period || period>=10000) {
-            state.invalid++; state.valid=0; seeded=0; return;
+            state.invalid++;
+            state.valid = state.warmup = seeded = 0;
+            Tilt_Reset();
+            IMUFilter_Init();
+            return;
         }
         dt=period*0.000001f;
         start=cycles();
@@ -139,26 +142,23 @@ void IMU_Process(void)
         cal_before=cal_status.state;
         Cal_Update(state.accel,state.gyro);
         if(cal_before!=CAL_DONE && cal_status.state==CAL_DONE && cal_status.mode==1)
-            MahonyAhrs_ResetBias(&ahrs);
+            Tilt_ResetBias();
         profile_add(PROF_CAL_SAMPLE,cycles()-start);
         start=cycles();
         Cal_Apply(state.accel,state.gyro,state.filtered_accel,state.filtered_gyro);
         profile_add(PROF_PREPROCESS,period+cycles()-start);
         start=cycles();
         IMUFilter_Update(state.filtered_gyro,state.filtered_accel);
-        profile_add(PROF_FILTER,cycles()-start);
-        if(!seeded) { seed_attitude(state.filtered_accel); seeded=1; }
+        profile_add(PROF_FILTER, cycles() - start);
         start=cycles();
-        MahonyAhrs_Update(&ahrs,
-            state.filtered_gyro[0],state.filtered_gyro[1],state.filtered_gyro[2],
-            state.filtered_accel[0],state.filtered_accel[1],state.filtered_accel[2],dt);
-        profile_add(PROF_MAHONY,cycles()-start);
+        int clipped = fabsf(state.gyro[0]) >= 1930 || fabsf(state.gyro[1]) >= 1930 || fabsf(state.gyro[2]) >= 1930;
+        seeded = Tilt_Update(state.filtered_gyro, state.filtered_accel, dt, clipped, state.q);
+        profile_add(PROF_AHRS, cycles() - start);
         start=cycles();
-        MahonyAhrs_GetEulerDegrees(&ahrs,state.euler);
-        state.q[0]=ahrs.q0; state.q[1]=ahrs.q1;
-        state.q[2]=ahrs.q2; state.q[3]=ahrs.q3;
+        Tilt_Euler(state.q, state.euler);
         state.frames++;
-        if(state.warmup<1000) state.warmup++;
+        if (seeded && state.warmup < 1000)
+            state.warmup++;
         state.valid=state.warmup==1000;
         state.calibrated=cal_params.flags;
         profile_add(PROF_EULER,cycles()-start);

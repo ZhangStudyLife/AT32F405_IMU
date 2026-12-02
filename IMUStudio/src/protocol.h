@@ -8,7 +8,19 @@
 
 using Byte = std::uint8_t;
 using Bytes = std::span<const Byte>;
-enum Op : Byte { Query = 1, Configure, Output, Calibrate, Save, Profile, ClearProfile, Diagnose, Parameters, Reinit };
+enum Op : Byte {
+    Query = 1,
+    Configure,
+    Output,
+    Calibrate,
+    Save,
+    Profile,
+    ClearProfile,
+    Diagnose,
+    Parameters,
+    Reinit,
+    SetHeater
+};
 inline constexpr std::array baud_rates{1000000, 2000000, 3000000, 6000000, 115200};
 inline constexpr std::array sample_rates{10, 25, 50, 100, 200, 250, 500, 1000};
 inline constexpr std::array group_start{0, 3, 7, 13};
@@ -31,10 +43,9 @@ inline constexpr std::array diag_keys{
     "drdy_edges", "fallback_reads", "last_status", "pb0_level", "sample_age_us", "flags",
     "config_index", "frames"
 };
-inline constexpr std::array stage_names{
-    L"采集延迟", L"采集驱动", L"换算与校正", L"滤波", L"Mahony", L"姿态发布", L"标定采样",
-    L"求解步骤", L"完整求解", L"整帧延迟", L"主循环", L"中断", L"Flash 保存", L"串口处理"
-};
+inline constexpr std::array stage_names{L"采集延迟", L"采集驱动", L"换算与校正", L"滤波",     L"倾角解算",
+                                        L"姿态发布", L"标定采样", L"求解步骤",   L"完整求解", L"整帧延迟",
+                                        L"主循环",   L"中断",     L"Flash 保存", L"串口处理"};
 inline constexpr Byte valid_attitude = 1, sensor_fault = 32, warming_up = 64, output_on = 128;
 
 struct Config {

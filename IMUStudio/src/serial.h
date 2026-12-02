@@ -3,6 +3,7 @@
 #include "model.h"
 
 #include <atomic>
+#include <filesystem>
 #include <thread>
 
 class Recorder;
@@ -18,6 +19,9 @@ class Serial {
 public:
     Serial(Model& model, Recorder& recorder) : model_(model), recorder_(recorder) {}
     void start(Port port, int baud, bool probe = false);
+    void upgrade(Port port, int baud, std::filesystem::path image);
+    bool upgrade_ok() const { return upgrade_ok_; }
+    bool upgrading() const { return upgrading_; }
     void stop() { thread_.request_stop(); }
     bool request(Command command);
     bool running() const { return running_; }
@@ -34,6 +38,7 @@ private:
     std::mutex mutex_;
     std::optional<Command> requested_;
     std::atomic<bool> running_{}, busy_{};
+    std::atomic<bool> upgrading_{}, upgrade_ok_{};
     std::atomic<int> found_{};
     std::jthread thread_;
 };

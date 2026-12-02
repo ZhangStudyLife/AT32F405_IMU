@@ -1,8 +1,8 @@
 #include "lsm6dsv16x.h"
 
 SensorStatus sensor_status;
-static uint8_t tx[13];
-static volatile uint8_t rx[13]; /* Written by DMA. */
+static uint8_t tx[15];
+static volatile uint8_t rx[15]; /* Written by DMA. */
 static volatile uint32_t pending, edge_us, edge_cycles, dma_status, dma_end_cycles;
 static uint32_t bus_active, bus_start_us, deadline, frame_us, frame_cycles, burst;
 static const uint8_t config[][2] = {
@@ -53,7 +53,7 @@ void sensor_stop(void)
 
 static void bus_start(uint8_t reg, uint8_t value, unsigned len, int read)
 {
-    /* Bytes 2..12 stay zero; only the command and write value change. */
+    /* Bytes 2..14 stay zero; only the command and write value change. */
     tx[0] = reg | (read ? 0x80 : 0);
     tx[1] = value;
     dma_status = 0;
@@ -223,10 +223,14 @@ int sensor_poll(ImuSample *sample)
         break;
     case 6:
         if (done && burst) {
+            unsigned first = burst == 15 ? 3 : 1;
+            sample->new_temperature = burst == 15;
+            if (sample->new_temperature)
+                sample->temperature = (int16_t)(rx[1] | (rx[2] << 8));
             burst = 0;
             for (i = 0; i < 3; i++) {
-                sample->gyro[i] = (int16_t)(rx[1+2*i] | (rx[2+2*i]<<8));
-                sample->accel[i] = (int16_t)(rx[7+2*i] | (rx[8+2*i]<<8));
+                sample->gyro[i] = (int16_t)(rx[first + 2 * i] | (rx[first + 1 + 2 * i] << 8));
+                sample->accel[i] = (int16_t)(rx[first + 6 + 2 * i] | (rx[first + 7 + 2 * i] << 8));
             }
             sample->time_us = frame_us;
             sample->edge_cycles = frame_cycles;
@@ -236,8 +240,9 @@ int sensor_poll(ImuSample *sample)
         if (done) sensor_status.last_status = rx[1];
         if (done && (rx[1] & 3) == 3) {
             pending = 0;
-            burst = 1;
-            bus_start(0x22, 0, 13, 1);
+            /* TDA marks a fresh temperature word ahead of the six axes. */
+            burst = (rx[1] & 4) ? 15 : 13;
+            bus_start(burst == 15 ? 0x20 : 0x22, 0, burst, 1);
             return 0;
         }
 #ifdef IMU_TEST
