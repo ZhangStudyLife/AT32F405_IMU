@@ -8,7 +8,7 @@
 		(title "AT32F405 IMU / SPI - UART / HEATER")
 		(date "2026-11-03")
 		(rev "C")
-		(comment 1 "3.3V / GH1.25 / 55C calibrated / 0402 HP")
+		(comment 1 "3.3V / GH1.25 / 55C calibrated / 1206 heater")
 	)
 	(lib_symbols
 		(symbol "AT32F405_IMU_V2:AT32F405KBU7-4"
@@ -864,7 +864,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
+			(property "Footprint" "AT32F405_IMU_V2:LSM6DSV16X_LGA-14_3x2.5mm_P0.5mm_HandSolder"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1960,8 +1960,9 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:CSD13380F3"
+		(symbol "Transistor_FET:Q_NMOS_GSD"
 			(pin_names
+				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -1980,7 +1981,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "CSD13380F3"
+			(property "Value" "Q_NMOS_GSD"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1991,33 +1992,8 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_DFN_QFN:Texas_PicoStar_DFN-3_0.69x0.60mm"
-				(at 5.08 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/csd13380f3.pdf"
-				(at 5.08 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Description" "3.6A Id, 12V Vds, N-Channel MOSFET, 76mOhm Ron,max @ 4.5Vgs, 0.91nC Qg,typ @ 4.5Vgs, PicoStar 0.73x0.64mm max, 0.69x0.60mm nom"
-				(at 48.26 0 0)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -2027,7 +2003,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "Texas NMOS single"
+			(property "Datasheet" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2038,7 +2014,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "*PicoStar*DFN?3*"
+			(property "Description" "N-MOSFET transistor, gate/source/drain"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2049,7 +2025,30 @@
 					)
 				)
 			)
-			(symbol "CSD13380F3_1_1"
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Q_NMOS_GSD_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(polyline
 					(pts
 						(xy 0.254 0) (xy -2.54 0)
@@ -2064,7 +2063,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.254 -1.905) (xy 0.254 1.905)
+						(xy 0.762 2.286) (xy 0.762 1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -2076,7 +2075,31 @@
 				)
 				(polyline
 					(pts
-						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
 					)
 					(stroke
 						(width 0)
@@ -2088,43 +2111,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.762 1.27) (xy 0.762 2.286)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 -0.508) (xy 0.762 0.508)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 -2.286) (xy 0.762 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 0) (xy 2.032 -0.381) (xy 2.032 0.381) (xy 1.016 0)
+						(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
 					)
 					(stroke
 						(width 0)
@@ -2147,7 +2134,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.54 1.905) (xy 2.54 2.54)
+						(xy 2.54 2.54) (xy 2.54 1.778)
 					)
 					(stroke
 						(width 0)
@@ -2193,7 +2180,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+						(xy 2.921 0.381) (xy 3.683 0.381)
 					)
 					(stroke
 						(width 0)
@@ -2215,6 +2202,8 @@
 						(type none)
 					)
 				)
+			)
+			(symbol "Q_NMOS_GSD_1_1"
 				(pin input line
 					(at -5.08 0 0)
 					(length 2.54)
@@ -2805,7 +2794,7 @@
 		)
 		(uuid "5e447e32-11d5-4d05-b102-30e5b8b5476d")
 	)
-	(text "Y1：1612 / 24MHz / CL=8pF\nC10/C11：0201 / C0G / 50V / ±2%\n10pF 为首板初值，须实测微调；\n晶体与电容紧贴 PF0/PF1，避开加热回路。"
+	(text "Y1 采用 2016 封装，24 MHz，CL = 8 pF。\nC10/C11 采用 0402，C0G / 50 V / ±2%。\n每颗初值 10 pF，首板需验证起振和频偏。\n晶体与电容紧贴 PF0/PF1，避开加热回路。"
 		(exclude_from_sim no)
 		(at 81.28 134.62 0)
 		(effects
@@ -2833,7 +2822,7 @@
 		)
 		(uuid "7d6881c0-94bc-4055-8b91-5edbbeb48272")
 	)
-	(text "恒温版 · 24MHz 晶体 · 24 颗实装器件 · 阻容 0402，C1/C9 为 0603，晶振电容 0201"
+	(text "恒温版 · 24MHz 晶体 · 24 颗实装器件 · R3–R6 用 1206，C10/C11 用 0402，其余阻容用 0603"
 		(exclude_from_sim no)
 		(at 12.7 24.13 0)
 		(effects
@@ -2917,7 +2906,7 @@
 		)
 		(uuid "b9b72e5a-52c9-4b30-92e4-867b986d6a47")
 	)
-	(text "4×100Ω · 0402 / 0.2W HP"
+	(text "4 × 100 Ω 并联 · 1206 / 0.25 W"
 		(exclude_from_sim no)
 		(at 15.24 108 0)
 		(effects
@@ -2931,7 +2920,7 @@
 		)
 		(uuid "bc0e0ccd-099c-40e3-a601-b9166c3f0887")
 	)
-	(text "R3–R6：CRCW0402100RFKEDHP，四点对称。\n3.3V 满开 132mA / 0.436W；C9：X7R / 0603。\n禁用 1/16W 替换；Q1 1=G / 2=S / 3=D。"
+	(text "R3–R6 用 1206W4F1000T5E，围绕 IMU 对称布置。\n3.3 V 满开约 132 mA / 0.436 W，C9 用 X7R / 0603。\nR7、R8 用 0603，Q1 用 SOT-23（1=G、2=S、3=D）。"
 		(exclude_from_sim no)
 		(at 15.24 156.21 0)
 		(effects
@@ -3080,6 +3069,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a481339c-8065-495e-95e6-2fcc9b1f9288")
+	)
+	(junction
+		(at 55.88 78.74)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a94995fe-7b9d-464b-b414-18cdcc4a952a")
 	)
 	(junction
 		(at 250.19 74.93)
@@ -3779,6 +3774,16 @@
 	)
 	(wire
 		(pts
+			(xy 55.88 78.74) (xy 55.88 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "826e9a3f-d5cd-4b58-b284-a79c44e4287a")
+	)
+	(wire
+		(pts
 			(xy 143.51 148.59) (xy 143.51 151.13)
 		)
 		(stroke
@@ -3899,7 +3904,7 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 76.2) (xy 55.88 80.01)
+			(xy 55.88 76.2) (xy 55.88 78.74)
 		)
 		(stroke
 			(width 0)
@@ -4680,7 +4685,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 210.82 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4725,7 +4730,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 210.82 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -4784,7 +4789,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 99.06 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -4851,7 +4856,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 99.06 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -4900,17 +4905,17 @@
 			)
 		)
 		(property "Value" "10pF / C0G"
-			(at 109.22 119.38 0)
+			(at 111.125 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1 1)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 110.49 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -4922,7 +4927,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM0335C1H100GA01-01.pdf"
+		(property "Datasheet" "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM1555C1H100GA01-01A.pdf"
 			(at 110.49 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -4977,7 +4982,7 @@
 				)
 			)
 		)
-		(property "Package" "0201"
+		(property "Package" "0402"
 			(at 110.49 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -4988,7 +4993,18 @@
 				)
 			)
 		)
-		(property "MPN" "GRM0335C1H100GA01D"
+		(property "MPN" "GRM1555C1H100GA01D"
+			(at 110.49 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C76945"
 			(at 110.49 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -5069,7 +5085,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 91.44 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -5136,7 +5152,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 91.44 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -5241,7 +5257,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 55.88 80.01 0)
+		(at 55.88 78.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5251,7 +5267,7 @@
 		(dnp no)
 		(uuid "2892aa03-9881-54f3-bf83-2ffacd2d249f")
 		(property "Reference" "#FLG005"
-			(at 59.69 78.74 0)
+			(at 59.69 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5262,7 +5278,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 59.69 81.28 0)
+			(at 59.69 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5273,7 +5289,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 80.01 0)
+			(at 55.88 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5284,7 +5300,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 80.01 0)
+			(at 55.88 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5295,7 +5311,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 80.01 0)
+			(at 55.88 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5436,7 +5452,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 234.95 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -5503,7 +5519,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 234.95 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -5562,7 +5578,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 25.4 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5574,7 +5590,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/20043/crcwhpe3.pdf"
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
 			(at 25.4 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5586,7 +5602,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Heater: 108.9mW at 3.3V; four equal resistors symmetrically around IMU. Do not substitute standard 1/16W 0402."
+		(property "Description" "IMU heater resistor. Each 100 ohm branch dissipates 108.9 mW at 3.3 V."
 			(at 25.4 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5608,7 +5624,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "1206"
 			(at 25.4 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5619,7 +5635,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0402100RFKEDHP"
+		(property "MPN" "1206W4F1000T5E"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5630,7 +5646,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -5641,8 +5657,19 @@
 				)
 			)
 		)
-		(property "Power" "0.2W at 70C (HP series)"
+		(property "Power" "0.25W"
 			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C17901"
+			(at 25.4 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5698,7 +5725,7 @@
 				)
 			)
 		)
-		(property "Footprint" "AT32F405_IMU_V2:Crystal_ABM12W_1612"
+		(property "Footprint" "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5710,7 +5737,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://abracon.com/Resonators/ABM12W.pdf"
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20250610/8581E050AF9C1CAD9ED868AA519ACAD7.pdf"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5765,7 +5792,7 @@
 				)
 			)
 		)
-		(property "Package" "1612"
+		(property "Package" "2016"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5776,7 +5803,7 @@
 				)
 			)
 		)
-		(property "MPN" "ABM12W-24.0000MHZ-8-D1X-T3"
+		(property "MPN" "Y201624MCBCX"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5787,7 +5814,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Abracon"
+		(property "LCSC" "C49158161"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -5798,7 +5825,18 @@
 				)
 			)
 		)
-		(property "ESR" "100 ohm max"
+		(property "Manufacturer" "JLYE"
+			(at 102.87 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "ESR" "80 ohm max"
 			(at 102.87 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -6335,7 +6373,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 63.5 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6347,7 +6385,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/20043/crcwhpe3.pdf"
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
 			(at 63.5 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6359,7 +6397,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Heater: 108.9mW at 3.3V; four equal resistors symmetrically around IMU. Do not substitute standard 1/16W 0402."
+		(property "Description" "IMU heater resistor. Each 100 ohm branch dissipates 108.9 mW at 3.3 V."
 			(at 63.5 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6381,7 +6419,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "1206"
 			(at 63.5 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6392,7 +6430,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0402100RFKEDHP"
+		(property "MPN" "1206W4F1000T5E"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6403,7 +6441,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6414,8 +6452,19 @@
 				)
 			)
 		)
-		(property "Power" "0.2W at 70C (HP series)"
+		(property "Power" "0.25W"
 			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C17901"
+			(at 63.5 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6550,7 +6599,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 50.8 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6562,7 +6611,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/20043/crcwhpe3.pdf"
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
 			(at 50.8 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6574,7 +6623,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Heater: 108.9mW at 3.3V; four equal resistors symmetrically around IMU. Do not substitute standard 1/16W 0402."
+		(property "Description" "IMU heater resistor. Each 100 ohm branch dissipates 108.9 mW at 3.3 V."
 			(at 50.8 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6596,7 +6645,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "1206"
 			(at 50.8 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6607,7 +6656,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0402100RFKEDHP"
+		(property "MPN" "1206W4F1000T5E"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6618,7 +6667,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -6629,8 +6678,19 @@
 				)
 			)
 		)
-		(property "Power" "0.2W at 70C (HP series)"
+		(property "Power" "0.25W"
 			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C17901"
+			(at 50.8 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6782,7 +6842,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330R"
 			(at 35.56 137.795 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6792,7 +6852,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 35.56 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -6803,7 +6863,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
 			(at 35.56 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -6814,8 +6874,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Heater MOSFET series gate resistor. Inventory photo 533."
 			(at 35.56 139.7 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6835,7 +6896,51 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
+			(at 35.56 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "MPN" "0603WAF3300T5E"
+			(at 35.56 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 35.56 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Power" "0.1W"
+			(at 35.56 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C23138"
 			(at 35.56 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -7046,7 +7151,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
+		(property "Footprint" "AT32F405_IMU_V2:LSM6DSV16X_LGA-14_3x2.5mm_P0.5mm_HandSolder"
 			(at 242.57 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -7184,7 +7289,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 255.27 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -7251,7 +7356,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 255.27 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -7376,7 +7481,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "10k"
 			(at 46.99 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7387,7 +7492,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 43.18 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -7399,7 +7504,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20260709/B4EE044C0739CE7C55D989F6D04C0F9E.pdf"
 			(at 43.18 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -7411,8 +7516,9 @@
 				(justify left)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Heater MOSFET gate-to-source pulldown. Inventory photo 589."
 			(at 43.18 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7432,7 +7538,51 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
+			(at 43.18 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "MPN" "FRC0603F1002TS"
+			(at 43.18 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Manufacturer" "FOJAN"
+			(at 43.18 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Power" "0.1W"
+			(at 43.18 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C2906982"
 			(at 43.18 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -7568,7 +7718,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 95.25 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -7580,7 +7730,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM0335C1H100GA01-01.pdf"
+		(property "Datasheet" "https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM1555C1H100GA01-01A.pdf"
 			(at 95.25 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -7635,7 +7785,7 @@
 				)
 			)
 		)
-		(property "Package" "0201"
+		(property "Package" "0402"
 			(at 95.25 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -7646,7 +7796,18 @@
 				)
 			)
 		)
-		(property "MPN" "GRM0335C1H100GA01D"
+		(property "MPN" "GRM1555C1H100GA01D"
+			(at 95.25 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C76945"
 			(at 95.25 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -7881,7 +8042,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 38.1 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7893,7 +8054,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/20043/crcwhpe3.pdf"
+		(property "Datasheet" "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf"
 			(at 38.1 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7905,7 +8066,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Heater: 108.9mW at 3.3V; four equal resistors symmetrically around IMU. Do not substitute standard 1/16W 0402."
+		(property "Description" "IMU heater resistor. Each 100 ohm branch dissipates 108.9 mW at 3.3 V."
 			(at 38.1 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7927,7 +8088,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "1206"
 			(at 38.1 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7938,7 +8099,7 @@
 				)
 			)
 		)
-		(property "MPN" "CRCW0402100RFKEDHP"
+		(property "MPN" "1206W4F1000T5E"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -7949,7 +8110,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -7960,8 +8121,19 @@
 				)
 			)
 		)
-		(property "Power" "0.2W at 70C (HP series)"
+		(property "Power" "0.25W"
 			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C17901"
+			(at 38.1 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7987,7 +8159,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:CSD13380F3")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 53.34 139.7 0)
 		(unit 1)
 		(body_style 1)
@@ -8008,7 +8180,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "CSD13380F3"
+		(property "Value" "CJ2302"
 			(at 58.42 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8019,7 +8191,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:Texas_PicoStar_DFN-3_0.69x0.60mm"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 58.42 141.605 0)
 			(hide yes)
 			(show_name no)
@@ -8032,7 +8204,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/csd13380f3.pdf"
+		(property "Datasheet" "https://www.jscj-elec.com/gallery/file/CJ2302%20SOT-23%20D.pdf"
 			(at 58.42 143.51 0)
 			(hide yes)
 			(show_name no)
@@ -8044,7 +8216,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "3.6A Id, 12V Vds, N-Channel MOSFET, 76mOhm Ron,max @ 4.5Vgs, 0.91nC Qg,typ @ 4.5Vgs, PicoStar 0.73x0.64mm max, 0.69x0.60mm nom"
+		(property "Description" "20 V N-channel MOSFET for the heater low-side switch. Maximum on-resistance 115 mOhm at VGS = 2.5 V."
 			(at 101.6 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -8055,7 +8227,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Texas Instruments"
+		(property "Manufacturer" "JSCJ"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -8066,7 +8238,29 @@
 				)
 			)
 		)
-		(property "MPN" "CSD13380F3"
+		(property "MPN" "CJ2302"
+			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Package" "SOT-23"
+			(at 0 0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "LCSC" "C8548"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -8332,7 +8526,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 119.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8399,7 +8593,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 119.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8535,7 +8729,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 83.82 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -8580,7 +8774,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 83.82 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -8639,7 +8833,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 139.7 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8706,7 +8900,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 139.7 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9084,7 +9278,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 160.02 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9151,7 +9345,7 @@
 				)
 			)
 		)
-		(property "Package" "0402"
+		(property "Package" "0603"
 			(at 160.02 54.61 0)
 			(hide yes)
 			(show_name no)

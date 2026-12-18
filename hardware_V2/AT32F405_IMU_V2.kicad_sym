@@ -1083,7 +1083,7 @@
     (
       property
       "Footprint"
-      "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
+      "AT32F405_IMU_V2:LSM6DSV16X_LGA-14_3x2.5mm_P0.5mm_HandSolder"
       (at 0 0 0)
       (hide yes)
       (
